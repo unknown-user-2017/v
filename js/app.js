@@ -110,7 +110,7 @@ function step(again) {
   if (r.stop === 'end') (S.ends[view.id] ||= {})[run.end] = 1;
   save();
   if (run.bg !== lastBg) { $('.bgs').innerHTML = `<div>${Art.scene(run.bg)}</div>`; lastBg = run.bg; }
-  const mine = run.line?.who === 'me' && S.me.g === 'f' && r.stop === 'say', who = mine ? 'me' : run.who, mood = mine ? 'calm' : run.mood, w = $('.who'), sig = who + mood;
+  const mine = run.line?.who === 'me' && S.me.g === 'f' && r.stop === 'say', who = mine ? 'me' : run.who, mood = mine ? run.line.mood || 'calm' : run.mood, w = $('.who'), sig = who + mood;
   if (who && w.dataset.s !== sig) enter(w, who, who === 'me' ? 'heroine' : s.chars[who].img, mood);
   w.dataset.s = sig; w.classList.toggle('off', !who); w.classList.toggle('dim', r.stop === 'say' && !run.line.who);
   r.ev.forEach(e => { if (e.clue) toast('Улика: ' + s.clues[e.clue][0]); if (e.shake) { const g = $('.stage'); g.classList.remove('shake'); void g.offsetWidth; g.classList.add('shake'); } });

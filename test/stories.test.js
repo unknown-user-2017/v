@@ -20,7 +20,7 @@ for (const s of STORIES) {
   }
   const file = f => assert(fs.existsSync(path.join(__dirname, '../img', f)), 'нет файла img/' + f);
   Art.scenes.forEach(n => ['', '-p', '-s'].forEach(x => file(`bg/${n}${x}.jpg`)));
-  for (const c of Object.values(s.chars)) { Art.files.forEach(x => file(`hero/${c.img}${x}.webp`)); file(`ava/${c.img}.jpg`); assert(Art.scenes.includes(c.bg)); }
+  for (const c of Object.values(s.chars)) { Art.moods.forEach(m => [c.img, 'heroine'].forEach(x => file(Art.hero(x, m).replace('img/', '')))); file(`ava/${c.img}.jpg`); assert(Art.scenes.includes(c.bg)); }
   s.poster.forEach(k => assert(s.chars[k], 'на постере нет героя ' + k));
   const walk = (st, lines) => {
     for (;;) {

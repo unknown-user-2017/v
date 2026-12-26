@@ -39,7 +39,7 @@ const Engine = (() => {
       st.pc++;
       if (o.op === 'say') {
         if (o.who && o.who !== 'me') { st.who = o.who; if (o.mood) st.mood = o.mood; st.flags['met_' + o.who] = 1; }
-        st.line = { who: o.who, text: o.text }; st.log.push(st.line);
+        st.line = { who: o.who, text: o.text, ...(o.who === 'me' && o.mood && { mood: o.mood }) }; st.log.push(st.line);
         return { stop: 'say', ev };
       }
       if (o.op === 'bg') { st.bg = o.a[0]; st.who = ''; }
