@@ -18,7 +18,7 @@
 
 ```
 == метка                      место, куда можно перейти
-@bg cafe                      фон: station archive yard cell street cafe lake shore room under dam tower
+@bg cafe                      фон: station archive yard cell street cafe lake shore room under dam tower hall library woods
 @show mark tense              показать героя: calm smile warm tense sad angry
 @hide                         убрать героя
 Просто текст                  слова рассказчика

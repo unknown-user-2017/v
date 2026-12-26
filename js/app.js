@@ -53,8 +53,8 @@ function cast() {
 }
 
 // ---------- Создание персонажа ----------
-const FACES = ['heroine', 'agent', 'nora', 'emma', 'mia', 'mark', 'ilya', 'vera', 'kostya', 'yar', 'rita'];
-const BLANK = { name: '', role: '', persona: '', hello: '', img: 'agent' };
+const FACES = ['heroine', 'kai', 'silver', 'adrian', 'teo', 'rowena', 'isabel', 'nora', 'emma', 'mia', 'vera', 'rita', 'ilya', 'mark', 'agent', 'kostya', 'yar'];
+const BLANK = { name: '', role: '', persona: '', hello: '', img: 'adrian' };
 // Уменьшает загруженную картинку, чтобы она поместилась в хранилище браузера
 async function shrink(file) {
   const url = URL.createObjectURL(file), im = new Image();

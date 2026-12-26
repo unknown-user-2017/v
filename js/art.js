@@ -7,7 +7,7 @@ const Art = (() => {
     face: (i, mood = 'calm') => own(i) ? img(i, 'face raw ' + mood) : img(`img/hero/${i}.webp`, 'face ' + mood),
     ava: i => img(own(i) ? i : `img/ava/${i}.jpg`, 'avi'),
     scene: n => img(`img/bg/${n || 'station'}.jpg`, 'scene'),
-    scenes: ['station', 'archive', 'yard', 'cell', 'street', 'cafe', 'lake', 'shore', 'room', 'under', 'dam', 'tower'],
+    scenes: ['station', 'archive', 'yard', 'cell', 'street', 'cafe', 'lake', 'shore', 'room', 'under', 'dam', 'tower', 'hall', 'library', 'woods'],
     moods: ['calm', 'smile', 'warm', 'tense', 'sad', 'angry'],
   };
 })();

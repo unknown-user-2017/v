@@ -295,6 +295,76 @@ def tower():
         for i in range(7): box(.8 + i * .055, 4.93, 1.7 - r_ * .2, .012, .02, .13, cut, 0, (0, random.uniform(-.1, .1), 0))
     light('SUN', (0, 0, 5), (1, .45, .2), 9, 1, (.7, -5, 2.6)); light('AREA', (0, -.8, 3), (.6, .55, .9), 14, 2, (0, 3, 1)); fog(.017, size=(5.6, 6.6, 7), at=(0, 1.6, 1)); cam((0, -1.7, 1.45), (0, 5, 1.95), 25)
 
+def candle(x, y, z, h=.16, p=5, r=.022):
+    cyl(x, y, z, r, h, mat((.75, .68, .52), .5, var=.05)); lathe(x, y, z + h + .01, [(0, 0), (.011, .018), (.006, .045), (0, .07)], mat((1, .5, .15), emit=26, var=0), 10)
+    if p: light('POINT', (x, y - .02, z + h + .09), (1, .52, .22), p, .03)
+def hall():
+    world((.012, .018, .03), k=.5); st = mat((.1, .1, .105), .75, bump=.5, scale=3); fl = mat((.05, .05, .055), .3, bump=.08, scale=4, wet=1.1); wd = mat((.055, .03, .02), .4, bump=.3, scale=6); rug = mat((.16, .012, .02), .95, bump=.4, scale=20); gold = mat((.45, .3, .12), .35, .9, .1)
+    box(0, 8, -.1, 12, 24, .1, fl, 0); box(0, 16, 0, 12, .3, 9, st, 0); box(0, 8, 8.5, 12, 24, .2, wd, 0); box(0, 5, 0, 1.7, 13, .015, rug, .004)
+    for a in (-1, 1):
+        box(a * 5.6, 8, 0, .3, 24, 9, st, 0)
+        for y in (2, 6, 10):
+            box(a * 3.6, y, 0, .85, .85, .35, st, .03); lathe(a * 3.6, y, .35, [(.36, 0), (.3, .15), (.27, .3), (.27, 5.6), (.34, 5.8), (.42, 6)], st, 28); box(a * 3.6, y, 6.3, .95, .95, .3, st, .03)
+            for k in (-.16, 0, .16): candle(a * 3.05 + k, y - .3, 1.75 + (.06 if k == 0 else 0), .15, 11 if k == 0 else 0)
+            box(a * 3.08, y - .3, 1.7, .5, .1, .04, gold, .01); cyl(a * 3.08, y - .3, 0, .02, 1.7, gold)
+    for i in range(12): box(0, 10.4 + i * .3, i * .17, 3.4 - i * .03, .32, .17, st, .012); box(0, 10.4 + i * .3, i * .17 + .17, 1.4, .33, .012, rug, 0)
+    box(0, 14.9, 0, 11, 2, 2.05, st, .02)
+    for a in (-1, 1):
+        box(a * 1.8, 10.3, 0, .28, .28, 1.35, wd, .03); box(a * 1.8, 12, 1.02, .12, 3.9, .1, wd, .02, (rad(29.5), 0, 0))
+        for i in range(12): cyl(a * 1.8, 10.5 + i * .3, i * .17, .022, .95, wd)
+        candle(a * 1.8, 10.3, 1.36, .25, 14, .035)
+    box(0, 15.8, 3, 2.1, .1, 3, gold, .05); box(0, 15.73, 3.15, 1.8, .04, 2.7, mat((.03, .022, .02), .5, var=.6, scale=2), 0); f = mat((.13, .09, .075), .6, var=.3); lathe(0, 15.7, 4.75, [(0, -.3), (.17, -.2), (.22, 0), (.18, .2), (0, .32)], f).scale = (1, .1, 1); lathe(0, 15.7, 3.2, [(.62, 0), (.58, .6), (.3, 1), (.1, 1.3)], mat((.02, .015, .02), .7)).scale = (1, .05, 1); light('SPOT', (0, 12.5, 6.5), WARM, 160, .2, (0, 15.7, 4.4), 45)
+    for a in (-1, 1): box(a * 3.6, 15.83, 3, 1.1, .05, 4, mat((.35, .5, .8), emit=1.3, var=.3, scale=2), 0); light('AREA', (a * 3.6, 15.5, 5.2), COLD, 260, 1.4, (a * 1.2, 5, 0)); [box(a * 3.6 + k * .36, 15.78, 3, .05, .06, 4, wd, 0) for k in (-1, 0, 1)]
+    for i in range(12): t = i / 12 * 6.283; candle(.9 * math.cos(t), 6 + .9 * math.sin(t), 4.35, .14, 16 if i % 4 == 0 else 0)
+    lathe(0, 6, 4.3, [(.93, 0), (.96, .03), (.86, .03), (.84, 0), (.93, 0)], gold, 48); cyl(0, 6, 4.3, .015, 4.2, gold)
+    fog(.017, size=(11, 20, 8.4), at=(0, 6, 0)); cam((0, -3, 1.6), (0, 10, 2.7), 25)
+def library():
+    world((.02, .015, .015), k=.4); wd = mat((.07, .035, .02), .4, bump=.25, scale=6); st = mat((.13, .12, .115), .8, bump=.6, scale=4); fl = mat((.06, .03, .018), .35, bump=.15, scale=7); rug = mat((.14, .02, .025), .95, bump=.4, scale=16); gold = mat((.45, .3, .12), .35, .9, .1)
+    box(0, 3, -.1, 9, 10, .1, fl, 0); box(0, 5.4, 0, 9, .2, 4.4, wd, 0); box(0, 3, 4.3, 9, 10, .1, wd, 0); box(0, 2.6, 0, 3.4, 2.6, .015, rug, .004)
+    bk = [mat(c, .6, bump=.1, var=.2) for c in ((.16, .02, .02), (.03, .06, .045), (.13, .07, .03), (.03, .035, .07), (.2, .15, .09))]
+    def shelf(x, y, w, rz):
+        c, q = math.cos(rz), math.sin(rz); P = lambda u, v: (x + u * c - v * q, y + u * q + v * c); R = (0, 0, rz)
+        for u in (-w / 2, 0, w / 2): box(*P(u, 0), 0, .07, .36, 4.1, wd, .01, R)
+        for k in range(9):
+            box(*P(0, 0), .1 + k * .47, w, .36, .04, wd, .005, R); u = -w / 2 + .06
+            while u < w / 2 - .08:
+                t = random.uniform(.03, .07); h = random.uniform(.24, .38)
+                if random.random() > .1 and k < 8: box(*P(u + t / 2, -.03), .14 + k * .47, t * .95, .24, h, random.choice(bk), .005, (0, random.uniform(-.03, .06), rz))
+                u += t
+    shelf(-2.75, 5.1, 2.6, 0); shelf(2.75, 5.1, 2.6, 0); shelf(-4.1, 2.6, 4, rad(90)); shelf(4.1, 2.6, 4, rad(-90))
+    for a in (-1, 1): box(a * 1.02, 4.95, 0, .42, .7, 1.5, st, .03)
+    box(0, 4.95, 1.42, 2.46, .7, .36, st, .03); box(0, 4.85, 1.78, 2.8, .95, .1, st, .03); box(0, 5.15, 1.85, 2.1, .35, 2.5, st, .03); box(0, 5.28, 0, 1.7, .05, 1.5, mat((.01, .008, .008), .95), 0)
+    for i in range(6): cyl(-.5 + i * .06, 4.8 + (i % 3) * .1, .1 + (i // 3) * .11, .055, .95, mat((.04, .02, .012), .95, bump=.8), (0, rad(84 + i * 3), random.uniform(-.2, .2)))
+    for i in range(26):
+        x = random.gauss(0, .24); h = max(.14, .62 - abs(x) * .9) * random.uniform(.6, 1.1); o = lathe(x, 4.9 + random.uniform(-.1, .1), .16, [(0, 0), (.05, h * .15), (.045, h * .4), (.018, h * .75), (0, h)], mat(random.choice([(1, .32, .05), (1, .5, .12), (1, .2, .03)]), emit=random.uniform(7, 15), var=0), 10); o.rotation_euler = (0, random.uniform(-.25, .25), 0)
+    light('AREA', (0, 4.55, .55), (1, .4, .12), 210, .9, (0, 0, .7)); light('POINT', (0, 4.2, .5), (1, .42, .14), 45, .15)
+    for x in (-1, -.8, .85, 1.05): candle(x, 4.7, 1.88, random.uniform(.12, .26), 5)
+    box(0, 4.94, 2.35, 1.1, .05, 1.3, gold, .03); box(0, 4.9, 2.42, .96, .03, 1.16, mat((.05, .06, .07), .06, .9, var=.1), 0)
+    lea = mat((.09, .025, .018), .4, bump=.2, scale=12)
+    for a in (-1, 1):
+        r = -a * .5; box(a * 1.75, 3.2, .18, .85, .8, .3, lea, .08, (0, 0, r)); box(a * 1.75 + a * .3 * abs(math.sin(r)) * 1.5, 3.2 - .3, .3, .85, .2, .95, lea, .09, (0, 0, r)); [box(a * 1.75 + k * .4 * math.cos(r), 3.2 + k * .4 * math.sin(r), .3, .16, .75, .38, lea, .07, (0, 0, r)) for k in (-1, 1)]
+    fog(.016, size=(8, 7.5, 4.2), at=(0, 1.8, 0)); cam((0, -2, 1.45), (0, 5, 1.6), 27)
+def woods():
+    world((0, (.16, .2, .27)), (.35, (.03, .05, .1)), (.7, (.008, .012, .03)), k=.6); snow = mat((.62, .66, .74), .7, bump=.5, scale=3, var=.08); bark = mat((.022, .019, .018), .9, bump=.9, scale=5); iron = mat((.012, .012, .014), .4, .8, .2); st = mat((.1, .1, .11), .85, bump=.7, scale=3)
+    from mathutils import noise
+    N = 110; V = [((i / N - .5) * 60, j / N * 60 - 6, noise.fractal(Vector(((i / N - .5) * 12, j / N * 12, 1)), 1, 2, 4) * .3 + max(0, abs((i / N - .5) * 60) - 1.6) ** .7 * .16) for j in range(N) for i in range(N)]
+    mesh(V, [(j * N + i, j * N + i + 1, (j + 1) * N + i + 1, (j + 1) * N + i) for j in range(N - 1) for i in range(N - 1)], snow, smooth=True)
+    def limb(p, d, L, r, n):
+        q = p + d * L; o = lathe(0, 0, 0, [(r, 0), (r * .68, L)], bark, 8); o.location = p; o.rotation_euler = d.to_track_quat('Z', 'Y').to_euler()
+        if n:
+            for _ in range(2 if n > 1 else 3): limb(p + d * L * random.uniform(.6, 1), (d + Vector((random.uniform(-.8, .8), random.uniform(-.5, .5), random.uniform(-.1, .5)))).normalized(), L * random.uniform(.5, .75), r * .6, n - 1)
+    for i in range(34): a = random.choice((-1, 1)); y = random.uniform(1, 34); limb(Vector((a * random.uniform(2.6, 4 + y * .4), y, -.2)), Vector((random.uniform(-.12, .12), 0, 1)).normalized(), random.uniform(2.5, 4), random.uniform(.12, .24), 3)
+    for a in (-1, 1):
+        box(a * 2.1, 14, -.2, .9, .9, 4.2, st, .05); box(a * 2.1, 14, 4, 1.15, 1.15, .22, st, .04); lathe(a * 2.1, 14, 4.22, [(.3, 0), (.36, .25), (.2, .5), (0, .58)], snow); box(a * 2.1, 13.4, 2.55, .24, .24, .36, mat((1, .5, .18), emit=22, var=0), .02); box(a * 2.1, 13.4, 2.9, .34, .34, .06, iron); light('POINT', (a * 2.1, 13.1, 2.7), WARM, 330, .12)
+        for i in range(8): cyl(a * (.14 + i * .2), 14 + i * .13, .1, .024, 3.5 - i * .12, iron)
+        for z in (.5, 2.3): box(a * .85, 14.5, z, 1.6, .05, .06, iron, .005, (0, 0, a * .57))
+    dk = mat((.02, .022, .03), .9) # замок вдали
+    for x, w, h in ((-7, 3, 13), (-3.4, 5, 9), (1.5, 6, 11), (6.2, 3.4, 16), (9.5, 4, 8)): box(x, 46, 0, w, 4, h, dk, 0); mesh([(x - w / 2 - .3, 43.7, h), (x + w / 2 + .3, 43.7, h), (x + w / 2 + .3, 48.3, h), (x - w / 2 - .3, 48.3, h), (x, 46, h + w * 1.3)], [(0, 1, 4), (1, 2, 4), (2, 3, 4), (3, 0, 4)], dk)
+    for x, z in ((-3.9, 6), (1, 7.5), (2.4, 7.5), (6.2, 11.5)): box(x, 43.9, z, .6, .06, 1.1, mat((1, .5, .18), emit=9, var=0), 0)
+    fl = mat((.9, .93, 1), .6, emit=.35, var=0)
+    for i in range(700): x, y, z = random.uniform(-7, 7), random.uniform(.8, 22), random.uniform(0, 7); r = random.uniform(.008, .02); mesh([(x - r, y, z), (x, y, z - r), (x + r, y, z), (x, y, z + r)], [(0, 1, 2, 3)], fl)
+    light('SUN', (0, 0, 9), (.5, .65, 1), .5, 3, (4, -5, 7)); fog(.022, (.8, .87, 1), (60, 62, 20), (0, 25, 0)); cam((0, -4, 1.7), (0, 14, 3), 29)
+
 for n in NAMES:
     t = time.time(); reset(); globals()[n]()
     bpy.context.scene.render.filepath = f'{OUT}/{n}.png'; bpy.ops.render.render(write_still=True); print('ГОТОВО', n, round(time.time() - t), flush=True)

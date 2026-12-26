@@ -163,3 +163,4 @@ img{display:block;max-width:none}
 .make .pv .scene{position:absolute;inset:0}.make .pv .face{position:absolute;left:0;top:3%;width:100%}
 @media(max-width:720px){.make{grid-template-columns:minmax(0,1fr)}.make .pv{top:8px;height:250px;z-index:1}.make .pv .face{width:230px;left:calc(50% - 115px)}.poster,.poster+.poster{min-height:min(86vh,740px)}}
 @media(prefers-reduced-motion:reduce){.stage .bgs .scene{animation:none}}
+@media(min-width:900px){.cast{left:66%;width:min(900px,70%)}.info h1,.info h2{max-width:9.5ch}}
