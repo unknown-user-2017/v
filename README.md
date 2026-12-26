@@ -6,7 +6,8 @@
 - `js/stories/` — истории: герои, улики, финалы и сценарий
 - `js/engine.js` — разбор сценария, выборы, развилки
 - `js/chat.js` — запрос к модели от лица героя
-- `js/art.js` — портреты и фоны, нарисованные кодом
+- `js/art.js`, `img/` — портреты без фона (`hero`), лица (`ava`), сцены (`bg`)
+- `tools/scenes.py` — 3D-сцены для Blender: `python tools/scenes.py папка station cafe` (пакет `bpy`)
 - `js/app.js`, `css/app.css` — интерфейс
 
 Проверка: `node test/stories.test.js` (все пути каждой истории) и `node test/ui.test.js` (нужен Playwright).
@@ -17,7 +18,7 @@
 
 ```
 == метка                      место, куда можно перейти
-@bg cafe                      фон: lake shore room under dam tower cafe street
+@bg cafe                      фон: station archive yard cell street cafe lake shore room under dam tower
 @show mark tense              показать героя: calm smile warm tense sad angry
 @hide                         убрать героя
 Просто текст                  слова рассказчика
@@ -30,4 +31,5 @@ me: Кто здесь?                реплика игрока
 ```
 
 `{name}` — имя игрока, `{пришёл|пришла}` — форма по роду. В каждом выборе нужен хотя бы один вариант без условия.
+Герою нужны `img` (имя файлов в `img/hero` и `img/ava`) и `bg` (фон в чате). `poster` — трое на обложке, последний в центре.
 `knows` у героя связывает флаги с тем, что он вспомнит в чате.

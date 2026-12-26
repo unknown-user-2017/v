@@ -26,6 +26,7 @@ function hero(key) {
   if (a === 'own') { const c = S.own.find(o => o.id === b); return c && { ...c, key, own: 1, role: c.role }; }
   const s = story(a); return { ...s.chars[b], key, s, id: b };
 }
+const pic = c => c.img || (c.look?.build === 'f' ? 'mia' : 'agent'); // look — персонажи из первой версии
 const heroes = () => STORIES.flatMap(s => Object.keys(s.chars).map(id => s.id + ':' + id));
 const bonusOf = sid => Object.fromEntries(Object.keys(story(sid).chars).map(id => [id, S.bonus[sid + ':' + id] || 0]));
 const relOf = c => (c.own ? 0 : S.runs[c.s.id]?.rel[c.id] || 0) + (S.bonus[c.key] || 0);
@@ -37,42 +38,49 @@ function go(v) { clearTimeout(clock); $('#toast').classList.remove('on'); view =
 
 function home() {
   app.innerHTML = `<div class="page">${STORIES.map((s, i) => {
-    const r = S.runs[s.id], h = i ? 'h2' : 'h1', ends = Object.keys(S.ends[s.id] || {}).length, c = Object.values(s.chars);
-    return `<section class="poster" style="background:${s.ink}">${i ? '' : `<div class="brand"><span style="flex:1">Полночь</span><claude-share></claude-share><button class="ico" data-act="settings" aria-label="Настройки">${I(IC.gear)}</button></div>`}
-    ${Art.scene(s.cover)}<div class="cast">${Art.face(c[1].look, 'warm')}${Art.face(c[2].look, 'calm')}${Art.face(c[0].look, i ? 'smile' : 'tense')}</div>
+    const r = S.runs[s.id], h = i ? 'h2' : 'h1', ends = Object.keys(S.ends[s.id] || {}).length;
+    return `<section class="poster">${i ? '' : `<div class="brand"><span style="flex:1">Полночь</span><claude-share></claude-share><button class="ico" data-act="settings" aria-label="Настройки">${I(IC.gear)}</button></div>`}
+    ${Art.scene(s.cover)}<div class="cast">${s.poster.map(k => Art.face(s.chars[k].img)).join('')}</div>
     <div class="info"><${h}>${s.title}</${h}><div class="g">${s.genre}, ${s.age}</div><p>${s.tagline}</p>
     <div class="row"><button class="btn" data-play="${s.id}">${r ? r.end ? 'К финалу' : 'Продолжить' : 'Начать серию 1'}</button>${r ? `<button class="btn alt" data-again="${s.id}">Сначала</button>` : ''}<span class="g">Финалов открыто: ${ends} из ${Object.keys(s.ends).length}</span></div></div></section>`;
   }).join('')}</div>${nav('home')}`;
 }
-const card = (c, lock) => { const r = relOf(c); return `<button class="hero ${lock ? 'lock' : ''}" style="--c:${c.own ? '#8b3560' : c.s.id === 'voda' ? '#2f6270' : '#6a2a66'}" ${lock ? `data-lock="${esc(c.s.title)}"` : `data-chat="${c.key}"`}>${Art.face(c.look, lock ? 'calm' : 'smile')}<span class="cap"><b>${lock ? 'Ещё не знакомы' : esc(c.name)}</b><small>${lock ? 'История «' + c.s.title + '»' : esc(c.role)}</small>${lock || c.own ? '' : `<small class="rel">${relWord(r)}</small>`}</span></button>`; };
+const card = (c, lock) => { const r = relOf(c); return `<button class="hero ${lock ? 'lock' : ''}" ${lock ? `data-lock="${esc(c.s.title)}"` : `data-chat="${c.key}"`}>${Art.scene(c.bg || 'street')}${Art.face(pic(c))}<span class="cap"><b>${lock ? 'Ещё не знакомы' : esc(c.name)}</b><small>${lock ? 'История «' + c.s.title + '»' : esc(c.role)}</small>${lock || c.own ? '' : `<small class="rel">${relWord(r)}</small>`}</span></button>`; };
 function cast() {
   app.innerHTML = `<div class="page"><section class="sec"><h1>Поговорить с героями</h1><p>Они помнят, как ты поступал${S.me?.g === 'm' ? '' : 'а'} в истории. Доверие из чата открывает закрытые реплики в сериях.</p>
   <div class="heroes">${heroes().map(k => card(hero(k), !S.met[k])).join('')}</div></section>
-  <section class="sec"><h2>Твои персонажи</h2>${S.own.length ? `<div class="heroes">${S.own.map(o => card(hero('own:' + o.id))).join('')}</div>` : '<p>Пока никого. Придумай характер, внешность и первую реплику, и он ответит.</p>'}<div class="row"><button class="btn" data-go="make">Создать персонажа</button></div></section></div>${nav('cast')}`;
+  <section class="sec"><h2>Твои персонажи</h2>${S.own.length ? `<div class="heroes">${S.own.map(o => card(hero('own:' + o.id))).join('')}</div>` : '<p>Пока никого. Выбери портрет или загрузи свой, придумай характер и первую реплику, и он ответит.</p>'}<div class="row"><button class="btn" data-go="make">Создать персонажа</button></div></section></div>${nav('cast')}`;
 }
 
 // ---------- Создание персонажа ----------
-const PAL = { skin: ['#f3d3bd', '#e6b698', '#d29a78', '#a86c4c', '#70432f', '#d9cfe0'], hairColor: ['#241c28', '#5a3020', '#a8703e', '#e0bd72', '#c4562a', '#c9c4d2', '#1f5a66', '#a83a5e'], eyes: ['#6b4a30', '#5d8a9c', '#5f8a4e', '#8a6fb0', '#d49a2c', '#b8303e'], coat: ['#2a1f3a', '#2f5560', '#8a2f3e', '#e8dcc6', '#3c5a8c', '#c9502f'] };
-const NAMES = { build: { f: 'Женская', m: 'Мужская' }, hair: { crop: 'Короткие', swept: 'На пробор', slick: 'Назад, хвост', shag: 'Растрёпанные', bob: 'Каре', long: 'Длинные' }, coatType: { shirt: 'Рубашка', suit: 'Костюм', hoodie: 'Худи', parka: 'Куртка', dress: 'Вырез и кулон' }, extra: { none: 'Ничего', glasses: 'Очки', freckles: 'Веснушки', scar: 'Шрам', earring: 'Серьга', stubble: 'Щетина' } };
-const LBL = { build: 'Фигура', hair: 'Волосы', coatType: 'Одежда', extra: 'Деталь', skin: 'Кожа', hairColor: 'Цвет волос', eyes: 'Глаза', coat: 'Цвет одежды' };
-const BLANK = { name: '', role: '', persona: '', hello: '', look: { build: 'm', skin: '#e6b698', hair: 'shag', hairColor: '#241c28', eyes: '#5f8a4e', coat: '#8a2f3e', trim: '#f3e2dc', coatType: 'shirt', extra: [] } };
+const FACES = ['heroine', 'agent', 'nora', 'emma', 'mia', 'mark', 'ilya', 'vera', 'kostya', 'yar', 'rita'];
+const BLANK = { name: '', role: '', persona: '', hello: '', img: 'agent' };
+// Уменьшает загруженную картинку, чтобы она поместилась в хранилище браузера
+async function shrink(file) {
+  const url = URL.createObjectURL(file), im = new Image();
+  try { im.src = url; await im.decode(); } finally { URL.revokeObjectURL(url); }
+  const k = Math.min(1, 560 / im.width, 900 / im.height), c = document.createElement('canvas');
+  c.width = Math.round(im.width * k); c.height = Math.round(im.height * k); c.getContext('2d').drawImage(im, 0, 0, c.width, c.height);
+  return c.toDataURL('image/jpeg', .82);
+}
 function make({ edit } = {}) {
-  const d = edit ? S.own.find(o => o.id === edit) : S.draft || BLANK, L = d.look;
-  const seg = (k, opts, sw) => `<fieldset class="seg"><legend>${LBL[k]}</legend>${opts.map(([v, t]) => `<label><input type="radio" name="${k}" value="${v}" ${(k === 'extra' ? (L.extra[0] || 'none') : L[k]) === v ? 'checked' : ''} aria-label="${LBL[k]}: ${t || v}"><span ${sw ? `class="sw" style="background:${v}"` : ''}>${t || ''}</span></label>`).join('')}</fieldset>`;
+  const d = edit ? S.own.find(o => o.id === edit) : { ...BLANK, ...S.draft }; let img = pic(d);
   app.innerHTML = `<div class="page"><section class="sec"><h1>${edit ? 'Изменить персонажа' : 'Свой персонаж'}</h1><div class="make"><div class="pv"></div>
-  <form id="mk"><label class="f">Имя<input id="mk-name" name="name" maxlength="40" required value="${esc(d.name)}" placeholder="Например, Лев Аркадьев"></label>
+  <form id="mk"><fieldset class="pick"><legend>Портрет</legend><div class="faces">${FACES.map((k, i) => `<label><input type="radio" name="img" value="${k}" ${img === k ? 'checked' : ''} aria-label="Портрет ${i + 1}">${Art.ava(k)}</label>`).join('')}</div>
+  <label class="btn alt up">Загрузить свою картинку<input type="file" id="mk-file" accept="image/*"></label><small>Лучше всего вертикальный портрет на тёмном фоне. Картинка остаётся в твоём браузере.</small></fieldset>
+  <label class="f">Имя<input id="mk-name" name="name" maxlength="40" required value="${esc(d.name)}" placeholder="Например, Лев Аркадьев"></label>
   <label class="f">Кто это<input id="mk-role" name="role" maxlength="80" required value="${esc(d.role)}" placeholder="Например, капитан ночного трамвая, 29 лет"><small>Все персонажи здесь совершеннолетние.</small></label>
   <label class="f">Характер и тайна<textarea id="mk-persona" name="persona" rows="5" maxlength="1500" required placeholder="Как говорит, чего хочет, чего боится, что скрывает. Чем конкретнее, тем живее ответы.">${esc(d.persona)}</textarea></label>
   <label class="f">Первая реплика<textarea id="mk-hello" name="hello" rows="3" maxlength="600" required placeholder="*протирает стекло рукавом* Вы сели не в тот трамвай.">${esc(d.hello)}</textarea><small>Действия пиши в *звёздочках*.</small></label>
-  ${['build', 'hair', 'coatType', 'extra'].map(k => seg(k, Object.entries(NAMES[k]))).join('')}${Object.keys(PAL).map(k => seg(k, PAL[k].map(v => [v]), 1)).join('')}
   <div class="row"><button class="btn">${edit ? 'Сохранить' : 'Создать и поговорить'}</button></div></form></div></section></div>${nav('make')}`;
-  const f = $('#mk'), read = () => { const o = Object.fromEntries(new FormData(f)); return { name: o.name.trim(), role: o.role.trim(), persona: o.persona.trim(), hello: o.hello.trim(), look: { build: o.build, skin: o.skin, hair: o.hair, hairColor: o.hairColor, eyes: o.eyes, coat: o.coat, trim: o.coat === '#e8dcc6' ? '#b98a5e' : '#f3e2dc', coatType: o.coatType, extra: o.extra === 'none' ? [] : [o.extra] } }; };
-  const draw = () => $('.pv').innerHTML = Art.face(read().look, 'smile'); draw();
-  f.oninput = () => { draw(); if (!edit) { S.draft = read(); save(); } };
+  const f = $('#mk'), draw = () => $('.pv').innerHTML = Art.scene('street') + Art.face(img); draw();
+  const read = () => { const o = Object.fromEntries(new FormData(f)); return { name: o.name.trim(), role: o.role.trim(), persona: o.persona.trim(), hello: o.hello.trim(), img }; };
+  f.oninput = e => { if (e.target.type === 'file') return; if (e.target.name === 'img') { img = e.target.value; draw(); } if (!edit) { S.draft = read(); save(); } };
+  $('#mk-file').onchange = async e => { const file = e.target.files[0]; if (!file) return; try { img = await shrink(file); f.querySelectorAll('input[name=img]').forEach(x => x.checked = false); draw(); if (!edit) { S.draft = read(); save(); } } catch { toast('Эту картинку не удалось открыть. Попробуй JPG или PNG.'); } };
   f.onsubmit = e => { e.preventDefault(); const c = read();
     if ([c.name, c.role, c.persona, c.hello].some(x => !x)) return toast('Заполни все четыре поля.');
     if (/(?:^|\D)(\d|1[0-7])\s*(?:лет|год)/i.test(c.role)) return toast('Персонажу должно быть не меньше 18 лет.');
-    if (edit) Object.assign(d, c); else { c.id = Date.now().toString(36); S.own.push(c); S.draft = null; }
+    if (edit) { Object.assign(d, c); delete d.look; } else { c.id = Date.now().toString(36); S.own.push(c); S.draft = null; }
     save(); go({ n: 'chat', key: 'own:' + (edit || c.id) }); };
 }
 
@@ -102,9 +110,9 @@ function step(again) {
   if (r.stop === 'end') (S.ends[view.id] ||= {})[run.end] = 1;
   save();
   if (run.bg !== lastBg) { $('.bgs').innerHTML = `<div>${Art.scene(run.bg)}</div>`; lastBg = run.bg; }
-  const w = $('.who'), sig = run.who + run.mood;
-  if (run.who && w.dataset.s !== sig) w.innerHTML = Art.face(s.chars[run.who].look, run.mood);
-  w.dataset.s = sig; w.classList.toggle('off', !run.who);
+  const mine = run.line?.who === 'me' && S.me.g === 'f' && r.stop === 'say', who = mine ? 'me' : run.who, mood = mine ? 'calm' : run.mood, w = $('.who'), sig = who + mood;
+  if (who && w.dataset.s !== sig) w.innerHTML = Art.face(who === 'me' ? 'heroine' : s.chars[who].img, mood);
+  w.dataset.s = sig; w.classList.toggle('off', !who); w.classList.toggle('dim', r.stop === 'say' && !run.line.who);
   r.ev.forEach(e => { if (e.clue) toast('Улика: ' + s.clues[e.clue][0]); if (e.shake) { const g = $('.stage'); g.classList.remove('shake'); void g.offsetWidth; g.classList.add('shake'); } });
   const box = $('.box'), f = t => rich(Engine.fill(t, S.me));
   if (r.stop === 'say') {
@@ -130,7 +138,7 @@ function fin(s) {
   const best = Object.keys(s.chars).filter(k => S.met[s.id + ':' + k]).sort((a, b) => relOf(hero(s.id + ':' + b)) - relOf(hero(s.id + ':' + a)));
   $('.box').innerHTML = ''; $('.fin')?.remove();
   $('.stage').insertAdjacentHTML('beforeend', `<div class="fin"><div><h1>${t}</h1><p>${d}</p>
-  <ul class="list">${best.map(k => { const c = hero(s.id + ':' + k); return `<li><span class="ava">${Art.face(c.look, 'smile', 1)}</span><div>${c.name}<small>${relWord(relOf(c))}, доверие ${relOf(c)}</small></div><button class="btn" data-chat="${c.key}">Поговорить</button></li>`; }).join('')}</ul>
+  <ul class="list">${best.map(k => { const c = hero(s.id + ':' + k); return `<li><span class="ava">${Art.ava(c.img)}</span><div>${c.name}<small>${relWord(relOf(c))}, доверие ${relOf(c)}</small></div><button class="btn" data-chat="${c.key}">Поговорить</button></li>`; }).join('')}</ul>
   <p>Улик найдено: ${run.clues.length} из ${Object.keys(s.clues).length}. ${left ? 'Закрытых финалов осталось: ' + left + '.' : 'Все финалы первой серии открыты.'}</p>
   <div class="row"><button class="btn alt" data-act="forks">Вернуться к развилке</button><button class="btn alt" data-go="home">К историям</button></div></div></div>`);
 }
@@ -156,7 +164,7 @@ function chat(v) {
   if (!S.me) return askMe(() => chat(v));
   const c = hero(v.key); if (!c) return go({ n: 'cast' });
   const ms = S.chats[v.key] ||= [{ t: c.hello, mood: 'calm' }];
-  app.innerHTML = `<div class="chat" style="--c:${c.own ? '#8b3560' : '#5c2d40'}"><header><button class="ico" data-act="leave" aria-label="Назад">${I(IC.back)}</button><div class="n"><b>${esc(c.name)}</b><small class="st"></small></div>${c.own ? `<button class="ico" data-edit="${c.id}" aria-label="Изменить персонажа">${I(IC.gear)}</button>` : ''}</header>
+  app.innerHTML = `<div class="chat"><header><button class="ico" data-act="leave" aria-label="Назад">${I(IC.back)}</button><div class="n"><b>${esc(c.name)}</b><small class="st"></small></div>${c.own ? `<button class="ico" data-edit="${c.id}" aria-label="Изменить персонажа">${I(IC.gear)}</button>` : ''}</header>
   <div class="msgs" aria-live="polite"></div><form class="send"><textarea id="msg" aria-label="Сообщение" placeholder="Напиши: ${esc(c.name.split(' ')[0])} ждёт" maxlength="1500">${esc(v.text || '')}</textarea><button class="ico btn" style="padding:0" aria-label="Отправить">${I(IC.send)}</button></form></div>`;
   const form = $('.send'), inp = $('#msg');
   form.onsubmit = e => { e.preventDefault(); const t = inp.value.trim(); if (!t || busy) return; ms.push({ me: 1, t }); inp.value = ''; v.text = ''; save(); reply(v.key); };
@@ -167,9 +175,9 @@ function chat(v) {
 }
 function paint(key) {
   if (view.n !== 'chat' || view.key !== key) return;
-  const c = hero(key), ms = S.chats[key], last = ms[ms.length - 1], mood = [...ms].reverse().find(m => !m.me)?.mood, ava = `<span class="ava">${Art.face(c.look, 'calm', 1)}</span>`, bg = c.own ? 'street' : c.s.id === 'smena' ? 'cafe' : { mark: 'shore', ilya: 'room', vera: 'dam' }[c.id];
+  const c = hero(key), ms = S.chats[key], last = ms[ms.length - 1], mood = [...ms].reverse().find(m => !m.me)?.mood, ava = `<span class="ava">${Art.ava(pic(c))}</span>`, bg = c.bg || 'street';
   $('.st').textContent = c.own ? c.role : relWord(relOf(c)) + ', доверие ' + relOf(c);
-  $('.msgs').innerHTML = `<div class="portrait">${Art.scene(bg)}${Art.face(c.look, mood)}</div>` + ms.map(m => `<div class="m ${m.me ? 'me' : ''}">${m.me ? '' : ava}<p>${rich(m.t)}</p></div>`).join('') +
+  $('.msgs').innerHTML = `<div class="portrait">${Art.scene(bg)}${Art.face(pic(c), mood)}</div>` + ms.map(m => `<div class="m ${m.me ? 'me' : ''}">${m.me ? '' : ava}<p>${rich(m.t)}</p></div>`).join('') +
     (busy === key ? `<div class="m">${ava}<p class="dots" aria-label="Пишет"><i></i><i></i><i></i></p></div>` : view.err ? `<p class="note">${esc(view.err)}</p>` : '') +
     (busy ? '' : `<div class="tools">${last.me ? '<button data-act="retry">Отправить ещё раз</button>' : ms.length > 1 ? '<button data-act="swipe">Другой ответ</button>' : ''}${ms.length > 1 ? `<button data-act="wipe">${view.sure ? 'Точно стереть?' : 'Начать разговор заново'}</button>` : ''}${c.own ? `<button data-act="drop">${view.sureDrop ? 'Точно удалить?' : 'Удалить персонажа'}</button>` : ''}</div>`);
   const box = $('.msgs'); box.scrollTop = box.scrollHeight;
@@ -179,7 +187,7 @@ async function reply(key) {
   busy = key; view.err = ''; view.sure = 0; paint(key);
   try {
     const mem = c.own ? [] : Object.entries(c.knows).filter(([k]) => st?.flags[k]).map(x => x[1]);
-    const a = await Chat.ask(c, S.me, ms, relOf(c), mem, c.own ? '' : `${c.s.title}. ${c.s.tagline}`);
+    const a = await Chat.ask(c, S.me, ms, relOf(c), mem, c.own ? '' : `${c.s.title}. ${c.s.tagline} ${c.s.world || ''}`);
     if (S.chats[key] !== ms) return;
     const old = S.bonus[key] || 0, now = Math.max(-2, Math.min(CAP, old + a.d)); a.d = c.own ? 0 : now - old;
     if (!c.own && now !== old) { S.bonus[key] = now; toast(c.name.split(' ')[0] + (now > old ? ': доверие растёт' : ': доверие падает')); }
@@ -214,6 +222,7 @@ document.addEventListener('keydown', e => {
   if (/^[1-9]$/.test(e.key)) $(`[data-pick="${e.key - 1}"]`)?.click();
   if (e.key === ' ' && document.activeElement === document.body) { e.preventDefault(); $('.say')?.click(); }
 });
+addEventListener('pointermove', e => { if (e.pointerType === 'mouse' && view.n === 'read') { const t = $('.stage').style; t.setProperty('--x', e.clientX / innerWidth - .5); t.setProperty('--y', e.clientY / innerHeight - .5); } });
 const hot = globalThis.claude?.hot; hot?.snapshot?.(() => ({ view }));
 const boot = d => { const v = d?.view; try { v?.n ? go({ ...v, err: '' }) : go({ n: 'home' }); } catch { go({ n: 'home' }); } };
 hot?.ready ? hot.ready(boot) : boot(hot?.data);
