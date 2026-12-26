@@ -19,8 +19,8 @@ for (const s of STORIES) {
     for (const t of [o.text, ...(o.list || []).map(c => c.text)]) if (t) for (const g of 'mf') assert(!/[{}|]/.test(E.fill(t, { name: 'Х', g })), 'скобки: ' + t);
   }
   const file = f => assert(fs.existsSync(path.join(__dirname, '../img', f)), 'нет файла img/' + f);
-  Art.scenes.forEach(n => file(`bg/${n}.jpg`));
-  for (const c of Object.values(s.chars)) { file(`hero/${c.img}.webp`); file(`ava/${c.img}.jpg`); assert(Art.scenes.includes(c.bg)); }
+  Art.scenes.forEach(n => ['', '-p', '-s'].forEach(x => file(`bg/${n}${x}.jpg`)));
+  for (const c of Object.values(s.chars)) { Art.files.forEach(x => file(`hero/${c.img}${x}.webp`)); file(`ava/${c.img}.jpg`); assert(Art.scenes.includes(c.bg)); }
   s.poster.forEach(k => assert(s.chars[k], 'на постере нет героя ' + k));
   const walk = (st, lines) => {
     for (;;) {

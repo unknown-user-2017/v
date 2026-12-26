@@ -124,7 +124,7 @@ const mock = () => {
     let saw = false;
     for (let i = 0; i < 60 && !await p.$('.fin'); i++) {
       if (await p.$('[data-pick]')) { await p.click('[data-pick="0"]'); continue; }
-      if (await p.$('.say.mine')) { saw = true; assert((await p.getAttribute('.who img', 'src')).includes('heroine')); await shot(p, 'e-me'); }
+      if (await p.$('.say.mine')) { saw = true; assert((await p.getAttribute('.who img:last-child', 'src')).includes('heroine')); await shot(p, 'e-me'); }
       if (await p.$('.say h3:has-text("Нора")') ) await shot(p, 'e-nora');
       if (await p.$('.say h3:has-text("Эмма")') ) await shot(p, 'e-emma');
       if (await p.$('.say h3:has-text("Кай")') ) await shot(p, 'e-kai');
