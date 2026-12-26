@@ -131,34 +131,34 @@ textarea{resize:vertical}
 .send .ico{background:var(--hot);color:var(--hot-ink)}
 #toast{width:max-content}
 
-/* Картинки. Герой нарисован в рост на холсте 5:9, макушка у верхнего края */
+/* Картинки. Герой нарисован по пояс на холсте 13:19 и стоит на нижнем крае */
 img{display:block;max-width:none}
 picture{display:contents}
 .scene{object-fit:cover;width:100%;height:100%}
 .poster .scene{position:absolute;inset:0}
-.face{aspect-ratio:5/9;object-fit:cover;object-position:top}
+.face{aspect-ratio:13/19;object-fit:cover;object-position:top}
 .face.raw{border-radius:18px}
 .avi{width:100%;height:100%;object-fit:cover;object-position:top}
 .cast{position:absolute;left:50%;top:0;bottom:0;width:0}
-.cast .face{position:absolute;top:13%;height:94%;translate:-50%;filter:brightness(.7)}
-.cast .face:nth-child(1){left:max(-31vw,-250px)}.cast .face:nth-child(2){left:min(31vw,250px)}.cast .face:nth-child(3){left:0;top:9%;height:104%;filter:none}
+.cast .face{position:absolute;bottom:0;height:80%;translate:-50%;filter:brightness(.66)}
+.cast .face:nth-child(1){left:max(-29vw,-230px)}.cast .face:nth-child(2){left:min(29vw,230px)}.cast .face:nth-child(3){left:0;height:91%;filter:none}
 .hero{height:330px;border-radius:6px}
 .hero .scene{position:absolute;inset:0;filter:brightness(.62)}
-.hero .face{position:absolute;left:50%;translate:-50%;top:16px;height:470px}
+.hero .face{position:absolute;left:50%;translate:-50%;top:14px;height:400px}
 .hero .cap{text-align:center}
 .hero.lock .face{filter:brightness(0) opacity(.6)}
 .stage .bgs{position:absolute;inset:-2%;transform:translate(calc(var(--x,0)*-1.2%),calc(var(--y,0)*-1%));transition:transform .5s ease-out}
 .stage .bgs .scene{animation:drift 26s ease-in-out infinite alternate}
-.stage .who{position:absolute;left:50%;top:max(9%,calc(62px + var(--t)));height:max(100%,640px);aspect-ratio:5/9;margin-left:calc(max(100vh,640px)*-5/18);transform:translate(calc(var(--x,0)*1.6%),calc(var(--y,0)*.8%));transition:opacity .35s,transform .4s ease-out}
+.stage .who{position:absolute;left:50%;--h:min(91vh,100vh - 62px - var(--t));bottom:-1%;height:var(--h);aspect-ratio:13/19;margin-left:calc(var(--h)*-13/38);transform:translate(calc(var(--x,0)*1.6%),calc(var(--y,0)*.8%));transition:opacity .35s,transform .4s ease-out}
 .stage .who .face{position:absolute;inset:0;height:100%;opacity:0;transition:opacity .32s,translate .4s cubic-bezier(.2,.7,.2,1),filter .3s}
 .stage .who .right{translate:16%}.stage .who .left{translate:-16%}
 .stage .who .ok{opacity:1;translate:0}
 .stage .who .gone{opacity:0;transition-duration:.18s}
 .stage .who.off{opacity:0}.stage .who.dim .face{filter:brightness(.72)}
-.stage .who .face.raw{height:auto;inset:0 12%}
+.stage .who .face.raw{inset:0}
 @keyframes drift{from{transform:scale(1)}to{transform:scale(1.05)}}
 .portrait{height:min(44vh,380px)}
-.portrait .face{position:absolute;left:50%;translate:-50%;top:14px;height:210%}
+.portrait .face{position:absolute;left:50%;translate:-50%;top:12px;height:150%}
 .portrait .face.raw{height:calc(100% - 28px)}
 .pick{border:0;margin:0;padding:0;display:grid;gap:12px;justify-items:start}.pick legend{font-weight:500;padding:0 0 8px}.pick small{color:var(--dim);font-size:14px}
 .faces{display:grid;grid-template-columns:repeat(auto-fill,minmax(64px,1fr));gap:8px;width:100%}
@@ -166,8 +166,8 @@ picture{display:contents}
 .faces input,.up input{position:absolute;inset:0;opacity:0;width:100%;height:100%;cursor:pointer;margin:0}
 .faces input:checked+img{outline:3px solid var(--ink);outline-offset:-3px;border-radius:10px}.faces input:focus-visible+img{outline:3px solid #fff;outline-offset:-3px}
 .up{position:relative;border-radius:14px;overflow:hidden}.up:focus-within{outline:3px solid #fff}
-.make .pv{position:sticky;top:20px;border-radius:10px;overflow:hidden;height:540px}
+.make .pv{position:sticky;top:20px;border-radius:10px;overflow:hidden;height:500px}
 .make .pv .scene{position:absolute;inset:0}.make .pv .face{position:absolute;left:50%;translate:-50%;top:14px;height:calc(100% - 14px)}
-@media(max-width:720px){.make{grid-template-columns:minmax(0,1fr)}.make .pv{top:8px;height:270px;z-index:1}.make .pv .face{height:440px}.poster,.poster+.poster{min-height:min(88vh,780px)}}
+@media(max-width:720px){.make{grid-template-columns:minmax(0,1fr)}.make .pv{top:8px;height:270px;z-index:1}.make .pv .face{height:400px}.poster,.poster+.poster{min-height:min(88vh,780px)}}
 @media(prefers-reduced-motion:reduce){.stage .bgs .scene{animation:none}}
 @media(min-width:900px){.cast{left:66%}.info h1,.info h2{max-width:9.5ch}}
